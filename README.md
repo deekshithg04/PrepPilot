@@ -1,35 +1,46 @@
 # PrepPilot
 
-A personal, installable PWA for preparation tracking on Mac and Android.
+A personal installable PWA for preparation tracking on Mac and Android.
 
-## Run it
-This is a static web app. It must be served over HTTPS (or localhost) for installation and offline caching.
+## Deploy with GitHub + Netlify
 
-### Easiest no-code hosting
-1. Create a free account at Netlify.
-2. Drag the entire `PrepPilot` folder into Netlify Drop: https://app.netlify.com/drop
-3. Netlify gives you an HTTPS website address.
-4. Open that address on your Mac and Android phone.
+1. Push the contents of this project folder to your GitHub repository.
+2. In Netlify, choose **Add new site → Import an existing project**.
+3. Connect GitHub and select your PrepPilot repository.
+4. Netlify should detect `netlify.toml`. Keep the publish directory as `.` and functions directory as `netlify/functions`.
+5. Deploy the site.
+6. In Netlify, open **Site configuration → Environment variables**.
+7. Add an environment variable:
+   - Key: `GEMINI_API_KEY`
+   - Value: your key from [Google AI Studio](https://aistudio.google.com/app/apikey)
+8. Save the variable and trigger a fresh deploy (Deploys → Trigger deploy → Deploy site).
 
-### Install
-- Mac: Open the HTTPS address in Chrome or Safari. In Chrome use Install PrepPilot from the address bar / menu. In Safari use Add to Dock (where available).
-- Android: Open in Chrome, tap the three-dot menu, then Install app or Add to Home screen.
+Do not put the Gemini key in GitHub, `index.html`, or any browser setting. The Netlify Function reads it from the server-side environment and forwards requests to Google.
+
+## Install
+- Mac: open the deployed HTTPS URL in Chrome and choose Install PrepPilot. Safari may offer Add to Dock depending on macOS version.
+- Android: open the URL in Chrome, tap the three-dot menu, then Install app / Add to Home screen.
 
 ## Features
-- Preparations and deadlines (includes the five supplied VTU exams)
-- Tasks, due dates, estimates, completion tracking
-- Study timer and session history
-- Dashboard, calendar, progress analytics
-- Gemini assistant (add your own Gemini API key under Settings)
+- Five supplied VTU exam preparations
+- Tasks, deadlines, study timer and session history
+- Dashboard, calendar and progress analytics
+- Gemini AI assistant using `gemini-3.8-flash` through Google's Interactions API
 - Light and dark themes
 - JSON export/import backup
 - Offline app shell after first load
 
-## Important limitations
-- Data is stored locally in each browser/device. It does not automatically sync between Mac and Android yet. Use Settings → Export backup on one device and Import backup on the other.
-- Gemini API key is stored locally in browser storage. Do not use this on shared/public devices. API usage may incur charges depending on Google's current terms and quota.
-- The AI assistant provides advice; it does not silently modify tasks or schedules.
-- This is a first working personal version, not a signed native macOS .dmg. It installs as a PWA on both platforms.
+## Gemini security and privacy
+- The browser sends chat text and relevant study context to `/.netlify/functions/gemini`.
+- The Netlify Function reads `GEMINI_API_KEY` from Netlify environment variables. The key is not sent to the browser, stored in localStorage, or included in the Git repository.
+- The function calls Google's Interactions API using `gemini-3.8-flash`.
+- Requests set `store: false`, so this integration asks Google not to store Interaction records. Google still processes the request to generate the answer.
+- Keep your GitHub repository private if you prefer not to publish your source code.
+- The function is publicly reachable on your deployed site. Because this personal version has no user login, someone who knows the site URL could attempt to use its AI endpoint and consume your API quota. Do not share the URL widely; for a public launch, add authentication and stronger server-side rate limiting.
+- API usage is subject to Google's current pricing, quotas and terms.
 
-## Privacy
-No account or server database is included. App data stays in browser local storage except messages you send to Gemini and any API key sent with those requests.
+## Data and limitations
+- Preparations, tasks, sessions and chat history are stored locally in each browser/device. They do not automatically sync between Mac and Android. Use Settings → Export backup and Import backup to move data.
+- On first launch after updating, PrepPilot removes the legacy Gemini API key and model setting saved by the first version from that browser's local app data. Your preparations, tasks, sessions and messages are preserved.
+- AI is advisory only. It cannot silently change tasks or schedules.
+- This is a PWA, not a signed native macOS `.dmg`.
